@@ -14,7 +14,8 @@ pub fn decode_minimal_user_list_item_test() {
     "{
       \"id\": \"001\",
       \"email\": \"alice@example.com\",
-      \"created\": \"2025-11-04T16:49:39.2993437Z\"
+      \"created\": \"2025-11-04T16:49:39.2993437Z\",
+      \"totalMinutes\": 0
      }"
     |> json.parse(protocol.user_list_item_decoder())
 
@@ -26,6 +27,7 @@ pub fn decode_minimal_user_list_item_test() {
       updated: option.None,
       roles: [],
       last_login: option.None,
+      total_minutes: 0,
     ))
 
   should.equal(result, expected)
@@ -42,7 +44,8 @@ pub fn decode_user_list_item_with_null_values_test() {
       \"created\": \"2025-11-04T16:49:39.2993437Z\",
       \"updated\": null,
       \"roles\": [],
-      \"lastLogin\": null
+      \"lastLogin\": null,
+      \"totalMinutes\": 0
      }"
     |> json.parse(protocol.user_list_item_decoder())
 
@@ -54,6 +57,7 @@ pub fn decode_user_list_item_with_null_values_test() {
       updated: option.None,
       roles: [],
       last_login: option.None,
+      total_minutes: 0,
     ))
 
   should.equal(result, expected)
@@ -72,7 +76,8 @@ pub fn decode_full_user_list_item_test() {
       \"created\": \"2025-11-04T16:49:39.2993437Z\",
       \"updated\": \"2025-11-04T20:00:00.0Z\",
       \"roles\": [\"administrator\"],
-      \"lastLogin\": \"2025-11-27T08:15:00.0Z\"
+      \"lastLogin\": \"2025-11-27T08:15:00.0Z\",
+      \"totalMinutes\": 15
      }"
     |> json.parse(protocol.user_list_item_decoder())
 
@@ -84,6 +89,7 @@ pub fn decode_full_user_list_item_test() {
       updated: option.Some(updated),
       roles: ["administrator"],
       last_login: option.Some(last_login),
+      total_minutes: 15,
     ))
 
   should.equal(result, expected)
@@ -98,7 +104,8 @@ pub fn decode_list_of_user_list_items_test() {
         \"created\": \"2025-11-04T16:49:39.2993437Z\",
         \"updated\": null,
         \"roles\": [\"administrator\"],
-        \"lastLogin\": \"2025-11-27T08:15:00.0Z\"
+        \"lastLogin\": \"2025-11-27T08:15:00.0Z\",
+        \"totalMinutes\": 0
       },
       {
         \"id\": \"002\",
@@ -106,7 +113,8 @@ pub fn decode_list_of_user_list_items_test() {
         \"created\": \"2025-11-05T10:00:00.0Z\",
         \"updated\": null,
         \"roles\": [],
-        \"lastLogin\": null
+        \"lastLogin\": null,
+        \"totalMinutes\": 0
       }
      ]"
     |> json.parse(decode.list(protocol.user_list_item_decoder()))

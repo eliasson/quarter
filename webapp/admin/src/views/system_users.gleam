@@ -1,4 +1,5 @@
 import dialogs/user_dialog
+import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
@@ -37,6 +38,7 @@ fn user_table(m: model.Model) {
           th([], [html.text("Roles")]),
           th([], [html.text("Joined")]),
           th([], [html.text("Updated")]),
+          th([], [html.text("Time reported")]),
           th([], [html.text("Last seen")]),
           th([att.class("action")], [html.text("")]),
         ]),
@@ -57,6 +59,7 @@ fn user_table(m: model.Model) {
                 None -> element.none()
               },
             ]),
+            td([], [time(u.total_minutes)]),
             td([], [
               case u.last_login {
                 Some(ts) -> ui.timestamp(ts)
@@ -81,4 +84,17 @@ pub fn add_user_form(state: user_dialog.State) -> form.Form(message.Msg) {
       form.Confirm(!state.is_valid, message.ConfirmDialog),
     ],
   )
+}
+
+fn time(minutes: Int) {
+  let hours = minutes / 60
+  let rest = minutes % 60
+
+  let text = case hours, rest {
+    0, m -> int.to_string(m) <> " min"
+    h, 0 -> int.to_string(h) <> " h"
+    h, m -> int.to_string(h) <> " h " <> int.to_string(m) <> " min"
+  }
+
+  html.text(text)
 }

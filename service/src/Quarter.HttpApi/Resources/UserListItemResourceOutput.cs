@@ -14,16 +14,18 @@ namespace Quarter.HttpApi.Resources;
 /// <param name="updated">Timestamp for when the user was last updated, or null if it has never been updated (ISO-8601).</param>
 /// <param name="roles">The roles assigned to the user (e.g. "administrator"), empty for a standard user.</param>
 /// <param name="lastLogin">Timestamp for when the user last logged in or was active, or null if the user has never logged in (ISO-8601).</param>
-public record UserListItemResourceOutput(string id, string email, string created, string? updated, IReadOnlyList<string> roles, string? lastLogin)
+/// <param name="totalMinutes">The total number of minutes the user has registered.</param>
+public record UserListItemResourceOutput(string id, string email, string created, string? updated, IReadOnlyList<string> roles, string? lastLogin, int totalMinutes)
 {
-    public static UserListItemResourceOutput From(User user, UtcDateTime? lastLogin) =>
+    public static UserListItemResourceOutput From(User user, UtcDateTime? lastLogin, int totalMinutes) =>
         new(
             user.Id.ToString(),
             user.Email.AsString(),
             user.Created.IsoString(),
             user.Updated?.IsoString(),
             user.Roles.Select(RoleName).ToList(),
-            lastLogin?.IsoString());
+            lastLogin?.IsoString(),
+            totalMinutes);
 
     /// <summary>
     /// Explicit mapping so that renaming the enum never changes the API contract.

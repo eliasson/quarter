@@ -152,11 +152,12 @@ public class ApiService(IRepositoryFactory repositoryFactory, IQueryHandler quer
     {
         var userRepository = repositoryFactory.UserRepository();
         var lastLogins = await userRepository.GetLastLoginsAsync(ct);
+        var totalMinutes = await queryHandler.ExecuteAsync(new TotalMinutesPerUserQuery(), oc, ct);
 
         await foreach (var user in userRepository.GetAllAsync(ct))
         {
             UtcDateTime? lastLogin = lastLogins.TryGetValue(user.Id, out var ts) ? ts : null;
-            yield return UserListItemResourceOutput.From(user, lastLogin);
+            yield return UserListItemResourceOutput.From(user, lastLogin, totalMinutes.GetValueOrDefault(user.Id, 0));
         }
     }
 
