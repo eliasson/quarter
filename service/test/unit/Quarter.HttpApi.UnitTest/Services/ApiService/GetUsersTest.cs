@@ -18,8 +18,12 @@ public class GetUsersTest
         [OneTimeSetUp]
         public async Task Setup()
         {
-            await AddUser("jane.doe@example.com", u => u.AssignRole(UserRole.Administrator));
+            var jane = await AddUser("jane.doe@example.com", u => u.AssignRole(UserRole.Administrator));
             await AddUser("john.doe@example.com", u => u.AssignRole(UserRole.Administrator));
+
+            var timesheet = Timesheet.CreateForDate(Date.Today());
+            timesheet.Register(new ActivityTimeSlot(IdOf<Project>.Random(), IdOf<Activity>.Random(), 0, 3));
+            await AddTimesheetAsync(jane.Id, timesheet);
         }
 
         [Test]
@@ -30,6 +34,19 @@ public class GetUsersTest
                 .ToListAsync();
 
             Assert.That(userEmails, Is.EquivalentTo(["jane.doe@example.com", "john.doe@example.com"]));
+        }
+
+        [Test]
+        public async Task ItShouldReturnTotalMinutesForEachUser()
+        {
+            var totals = await ApiService.GetAllUsersAsync(_oc, CancellationToken.None)
+                .Select(u => (u.email, u.totalMinutes))
+                .ToListAsync();
+
+            Assert.That(totals, Is.EquivalentTo([
+                ("jane.doe@example.com", 3 * 15),
+                ("john.doe@example.com", 0),
+            ]));
         }
     }
 }

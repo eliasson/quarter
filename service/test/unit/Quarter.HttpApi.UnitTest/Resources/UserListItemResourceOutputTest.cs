@@ -18,7 +18,7 @@ public class UserListItemResourceOutputTest
         public void Setup()
         {
             _user = new User(new Email("jane.doe@example.com"));
-            _output = UserListItemResourceOutput.From(_user, lastLogin: null);
+            _output = UserListItemResourceOutput.From(_user, lastLogin: null, totalMinutes: 0);
         }
 
         [Test]
@@ -44,6 +44,24 @@ public class UserListItemResourceOutputTest
         [Test]
         public void ItShouldLackLastLogin()
             => Assert.That(_output.lastLogin, Is.Null);
+
+        [Test]
+        public void ItShouldHaveZeroTotalMinutes()
+            => Assert.That(_output.totalMinutes, Is.Zero);
+    }
+
+    [TestFixture]
+    public class WhenUserHasRegisteredTime
+    {
+        private UserListItemResourceOutput _output = null!;
+
+        [OneTimeSetUp]
+        public void Setup()
+            => _output = UserListItemResourceOutput.From(new User(new Email("jane.doe@example.com")), lastLogin: null, totalMinutes: 135);
+
+        [Test]
+        public void ItShouldMapTotalMinutes()
+            => Assert.That(_output.totalMinutes, Is.EqualTo(135));
     }
 
     [TestFixture]
@@ -54,7 +72,7 @@ public class UserListItemResourceOutputTest
 
         [OneTimeSetUp]
         public void Setup()
-            => _output = UserListItemResourceOutput.From(new User(new Email("jane.doe@example.com")), _lastLogin);
+            => _output = UserListItemResourceOutput.From(new User(new Email("jane.doe@example.com")), _lastLogin, totalMinutes: 0);
 
         [Test]
         public void ItShouldMapLastLoginAsIsoTimestamp()
@@ -68,7 +86,7 @@ public class UserListItemResourceOutputTest
 
         [OneTimeSetUp]
         public void Setup()
-            => _output = UserListItemResourceOutput.From(User.AdminUser(new Email("jane.doe@example.com")), lastLogin: null);
+            => _output = UserListItemResourceOutput.From(User.AdminUser(new Email("jane.doe@example.com")), lastLogin: null, totalMinutes: 0);
 
         [Test]
         public void ItShouldMapAdministratorRole()
