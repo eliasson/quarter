@@ -52,6 +52,8 @@ pub fn user_list_item_decoder() -> decode.Decoder(domain.UserListItem) {
     shared_protocol.decode_optional_timestamp(),
   )
 
+  use total_minutes <- decode.field("totalMinutes", decode.int)
+
   decode.success(domain.UserListItem(
     id:,
     email:,
@@ -59,5 +61,6 @@ pub fn user_list_item_decoder() -> decode.Decoder(domain.UserListItem) {
     updated:,
     roles:,
     last_login:,
+    total_minutes:,
   ))
 }

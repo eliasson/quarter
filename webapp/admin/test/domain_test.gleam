@@ -112,5 +112,6 @@ fn user_item(
     updated: None,
     roles: [],
     last_login: option.map(last_login, ts),
+    total_minutes: 15,
   )
 }

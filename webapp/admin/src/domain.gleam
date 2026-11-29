@@ -15,6 +15,7 @@ pub type UserListItem {
     updated: Option(Timestamp),
     roles: List(String),
     last_login: Option(Timestamp),
+    total_minutes: Int,
   )
 }
 
