@@ -99,5 +99,6 @@ public class LoginTrackerTest
         public IProjectRepository ProjectRepository(IdOf<User> userId) => throw new NotImplementedException();
         public IActivityRepository ActivityRepository(IdOf<User> userId) => throw new NotImplementedException();
         public ITimesheetRepository TimesheetRepository(IdOf<User> userId) => throw new NotImplementedException();
+        public IGlobalTimesheetRepository GlobalTimesheetRepository() => throw new NotImplementedException();
     }
 }

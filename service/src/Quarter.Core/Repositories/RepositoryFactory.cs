@@ -10,6 +10,11 @@ public interface IRepositoryFactory
     IProjectRepository ProjectRepository(IdOf<User> userId);
     IActivityRepository ActivityRepository(IdOf<User> userId);
     ITimesheetRepository TimesheetRepository(IdOf<User> userId);
+
+    /// <summary>
+    /// Read-only repository for querying timesheets statistics across all users.
+    /// </summary>
+    IGlobalTimesheetRepository GlobalTimesheetRepository();
 }
 
 public class InMemoryRepositoryFactory : IRepositoryFactory
@@ -18,6 +23,10 @@ public class InMemoryRepositoryFactory : IRepositoryFactory
     private readonly ConcurrentDictionary<IdOf<User>, IProjectRepository> _projectRepositories = new();
     private readonly ConcurrentDictionary<IdOf<User>, IActivityRepository> _activityRepositories = new();
     private readonly ConcurrentDictionary<IdOf<User>, ITimesheetRepository> _timesheetRepositories = new();
+    private readonly InMemoryGlobalTimesheetRepository _globalTimesheetRepository;
+
+    public InMemoryRepositoryFactory()
+        => _globalTimesheetRepository = new InMemoryGlobalTimesheetRepository(_timesheetRepositories);
 
     public IUserRepository UserRepository()
         => _userRepository;
@@ -30,11 +39,15 @@ public class InMemoryRepositoryFactory : IRepositoryFactory
 
     public ITimesheetRepository TimesheetRepository(IdOf<User> userId)
         => _timesheetRepositories.GetOrAdd(userId, _ => new InMemoryTimesheetRepository());
+
+    public IGlobalTimesheetRepository GlobalTimesheetRepository()
+        => _globalTimesheetRepository;
 }
 
 public class PostgresRepositoryFactory(IPostgresConnectionProvider connectionProvider) : IRepositoryFactory
 {
     private readonly Lazy<IUserRepository> _userRepository = new(() => new PostgresUserRepository(connectionProvider));
+    private readonly Lazy<IGlobalTimesheetRepository> _globalTimesheetRepository = new(() => new PostgresGlobalTimesheetRepository(connectionProvider));
 
     public IUserRepository UserRepository()
         => _userRepository.Value;
@@ -47,4 +60,7 @@ public class PostgresRepositoryFactory(IPostgresConnectionProvider connectionPro
 
     public ITimesheetRepository TimesheetRepository(IdOf<User> userId)
         => new PostgresTimesheetRepository(connectionProvider, userId);
+
+    public IGlobalTimesheetRepository GlobalTimesheetRepository()
+        => _globalTimesheetRepository.Value;
 }
