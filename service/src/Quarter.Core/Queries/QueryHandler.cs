@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Quarter.Core.Models;
@@ -11,6 +12,7 @@ public interface IQueryHandler
     Task<TimesheetSummaryQueryResult> ExecuteAsync(TimesheetSummaryQuery query, OperationContext oc, CancellationToken ct);
     Task<WeeklyReportResult> ExecuteAsync(WeeklyReportQuery query, OperationContext oc, CancellationToken ct);
     Task<UsageOverTime> ExecuteAsync(MonthlyReportQuery query, OperationContext oc, CancellationToken ct);
+    Task<ReadOnlyDictionary<IdOf<User>, int>> ExecuteAsync(TotalMinutesPerUserQuery query, OperationContext oc, CancellationToken ct);
 }
 
 public class QueryHandler(IRepositoryFactory repositoryFactory) : IQueryHandler
@@ -57,4 +59,7 @@ public class QueryHandler(IRepositoryFactory repositoryFactory) : IQueryHandler
         var timesheetRepository = repositoryFactory.TimesheetRepository(oc.UserId);
         return await timesheetRepository.GetUsageForPeriodAsync(query.From, query.To, ct);
     }
+
+    public Task<ReadOnlyDictionary<IdOf<User>, int>> ExecuteAsync(TotalMinutesPerUserQuery query, OperationContext oc, CancellationToken ct)
+        => repositoryFactory.GlobalTimesheetRepository().GetTotalMinutesPerUserAsync(ct);
 }
